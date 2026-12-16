@@ -45,3 +45,11 @@ All generated code and proposed changes will be reviewed and tested independentl
 - Actual response: "OK".
 - Result: Standalone CLI operation verified.
 - CodeZero integration: Still awaiting a separate test.
+
+### Activity 02 - CodeZero AI Session Test
+- Started a new CodeZero session for BugTrack.
+- Sent a simple test prompt: "Reply with only OK."
+- Received the expected response: "OK".
+- Verified successful AI communication.
+- Outcome: Successful.
+
