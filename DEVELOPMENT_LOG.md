@@ -1,0 +1,72 @@
+# BugTrack - Development Log
+
+## Project Information
+- Project: BugTrack
+- Description: Software Issue and Quality Management Platform
+- Stack: MongoDB, Express.js, React.js, Node.js
+- Assessment: Frigga Cloud Software Developer Intern
+- Development start: 16 December 2026
+
+## 1. Environment Setup
+
+| Component | Version | Status |
+|---|---|---|
+| Node.js | 24.15.0 | Verified |
+| npm | 11.12.1 | Verified |
+| Git | 2.55.0.windows.5 | Verified |
+| VS Code | Installed | Verified |
+| CodeZero | Installed and opened | Partially verified |
+| MongoDB | Pending | Not started |
+
+## 2. Development Activities
+
+### Activity 01 - Frigga Account Registration
+- Created a Frigga account.
+- Status: User confirmed completion.
+
+### Activity 02 - CodeZero Installation
+- Installed and opened CodeZero in VS Code.
+- AI Provider displayed: Copilot.
+- Agent displayed: Code-Zero.
+- Repository sharing/indexing: Pending verification.
+- Evidence: VS Code screenshot.
+
+### Activity 03 - Project Environment Verification
+- Verified Node.js, npm and Git.
+- All three commands executed successfully.
+- Status: Completed.
+
+### Activity 04 - Project Initialisation
+- Pending.
+
+## 3. Bugs and Issues
+No development bugs recorded yet.
+
+## 4. Technical Decisions
+- Use React with Vite for the frontend.
+- Use Node.js and Express for the backend.
+- Use MongoDB Atlas with Mongoose.
+- Maintain separate client and server directories.
+
+## 5. Testing
+Pending implementation.
+
+## 6. Final Outcome
+To be updated after development and verification.
+
+### Activity 04 - Project Initialisation
+- Created the BugTrack project directory.
+- Created client, server and docs directories.
+- Created README, development log, Code0 usage, testing and architecture documents.
+- Created .gitignore.
+- Initialised Git successfully.
+- Verified repository root using git rev-parse.
+- Verified all initial files using git status.
+- Status: Completed.
+
+### Activity 05 - Git Repository Verification
+- Confirmed local Git repository path.
+- Confirmed master branch.
+- Confirmed initial files are available for tracking.
+- Initial commit: Pending.
+- Status: Completed.
