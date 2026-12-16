@@ -106,3 +106,20 @@ To be updated after development and verification.
 - Evidence: CodeZero repository integration screenshot.
 - Status: Completed.
 
+
+### Activity 09 - GitHub Copilot CLI Configuration
+- Initial CodeZero attempt failed because GitHub Copilot CLI was unavailable.
+- Installed GitHub Copilot CLI globally through npm.
+- Verified CLI using copilot --version.
+- Verified version: 1.0.128.
+- Executed copilot login.
+- Successfully authenticated with GitHub account labeequaw.
+- Outcome: CLI installed and authenticated.
+- Remaining verification: CodeZero session startup.
+- Status: Completed with integration verification pending.
+
+### Troubleshooting Record 01
+- Issue: CodeZero reported that GitHub Copilot CLI was not installed or unavailable in PATH.
+- Investigation: Checked CLI availability using copilot --version.
+- Resolution: Installed the CLI and completed GitHub authentication.
+- Verification: CLI returned version 1.0.128 and login reported successful authentication.
