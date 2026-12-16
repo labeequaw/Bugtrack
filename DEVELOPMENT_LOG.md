@@ -123,3 +123,19 @@ To be updated after development and verification.
 - Investigation: Checked CLI availability using copilot --version.
 - Resolution: Installed the CLI and completed GitHub authentication.
 - Verification: CLI returned version 1.0.128 and login reported successful authentication.
+
+### Activity 10 - Copilot CLI Model Access Verification
+- Refreshed GitHub Copilot CLI authentication.
+- Successfully loaded available models.
+- Copilot Fusion selected MAI Code 2 Flash.
+- Sent test prompt: "Reply with only OK."
+- Received expected response: "OK".
+- Outcome: Independent Copilot CLI test successful.
+- Status: Completed.
+
+### Troubleshooting Record 02
+- Issue: Copilot CLI returned HTTP 403 during model loading.
+- Checked GitHub Copilot feature settings; Copilot CLI was enabled.
+- Activated Copilot Free and refreshed CLI authentication.
+- Verification: Model selection and prompt response succeeded.
+- Status: Resolved for standalone CLI.

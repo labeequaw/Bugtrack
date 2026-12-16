@@ -36,3 +36,12 @@ All generated code and proposed changes will be reviewed and tested independentl
 - Resolution: CLI installation and authentication completed.
 - Pending: Verify CodeZero can launch an AI session.
 
+
+## Copilot CLI Verification
+- Refreshed authentication after Copilot Free activation.
+- Confirmed available model selection through Copilot Fusion.
+- Selected model: MAI Code 2 Flash.
+- Test prompt: "Reply with only OK."
+- Actual response: "OK".
+- Result: Standalone CLI operation verified.
+- CodeZero integration: Still awaiting a separate test.
