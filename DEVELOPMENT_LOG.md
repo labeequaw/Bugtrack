@@ -68,5 +68,28 @@ To be updated after development and verification.
 - Confirmed local Git repository path.
 - Confirmed master branch.
 - Confirmed initial files are available for tracking.
-- Initial commit: Pending.
+- Initial commit: 8530fa2 (successful).
 - Status: Completed.
+
+
+### Activity 06 - GitHub Repository Creation
+- Created the public GitHub repository: labeequaw/Bugtrack.
+- Repository URL: https://github.com/labeequaw/Bugtrack
+- Visibility: Public.
+- Status: Completed.
+
+### Activity 07 - GitHub Remote Configuration and Push
+- Renamed the local branch from master to main.
+- Added the GitHub repository as remote origin.
+- Verified fetch and push remote URLs.
+- Successfully pushed the initial commit to GitHub.
+- Commit: 8530fa2.
+- Configured local main branch to track origin/main.
+- Status: Completed.
+
+## 7. Repository Status
+- Local repository: Initialised.
+- Initial commit: Successful.
+- GitHub remote: Configured.
+- Initial push: Successful.
+- Further development and documentation: In progress.
