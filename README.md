@@ -19,12 +19,12 @@ BugTrack/
       app.js              # Express app, middleware, routes, JSON error handling
       server.js           # Env loading, optional DNS override, DB connect & listen
       config/db.js        # MongoDB Atlas connection
-      controllers/        # authController, projectController, projectMemberController
+      controllers/        # authController, issueController, projectController, projectMemberController
       middleware/         # authMiddleware, projectMiddleware
       models/             # User, Project, ProjectMember, Issue, Comment, Activity
-      routes/             # authRoutes, projectRoutes
+      routes/             # authRoutes, issueRoutes, projectRoutes
       services/           # activityService
-      utils/              # errors, formatters, projectKey, transaction
+      utils/              # errors, formatters, issueWorkflow, projectKey, transaction
   ARCHITECTURE.md         # System architecture and current module status
   DEVELOPMENT_LOG.md      # Chronological development log
   TESTING.md              # Verification results and testing scope
@@ -76,7 +76,27 @@ Required environment variables in `server/.env` (do not commit `.env`):
 - `PATCH /api/projects/:projectId/members/:memberId` — Update a member's project role (project `admin` only; prevents demoting the last admin)
 - `DELETE /api/projects/:projectId/members/:memberId` — Remove a project member (project `admin` only; prevents removing the last admin)
 
+### Issues (`/api/projects/:projectId/issues`, requires authentication & project membership)
+- `POST /api/projects/:projectId/issues` — Create an issue with atomic `PROJECTKEY-NUMBER` key (`issueKey`); active project members allowed (`admin`/`tester` only for initial `assignee` or non-empty `resolutionNote`)
+- `GET /api/projects/:projectId/issues` — List project issues with filters (`status`, `priority`, `severity`, `type`, `assignee`), search (`search` across `issueKey`, `title`, `description`), pagination (`page`, `limit`), and sorting (`newest`, `oldest`, `updated`)
+- `GET /api/projects/:projectId/issues/:issueId` — Get project-isolated issue details
+- `PATCH /api/projects/:projectId/issues/:issueId` — Update issue fields and workflow status (`open -> in_progress -> in_review -> resolved`, plus `in_review -> in_progress` requiring `resolutionNote` by `tester`/`admin`)
+- `PATCH /api/projects/:projectId/issues/:issueId/assign` — Assign or unassign (`null`) an issue to an active member of the same project (`admin`/`tester` only)
+
+#### Issue Permission Matrix
+
+| Action | Project `admin` | Project `tester` | Project `developer` |
+|---|---|---|---|
+| View / list issues | Allowed | Allowed | Allowed |
+| Create issue (`status: "open"`) | Allowed | Allowed | Allowed (without initial `assignee` or `resolutionNote`) |
+| Assign / unassign issue | Allowed | Allowed | Denied (`403`) |
+| Update ordinary fields (`open` / `in_progress` / `in_review`) | Allowed | Allowed | Assigned issues only (`403` otherwise) |
+| Update metadata on `resolved` issue (without reopening) | Allowed | Allowed | Denied (`403`) |
+| Modify `resolutionNote` | Allowed | Allowed | Denied (`403`) |
+| Transition `open -> in_progress` / `in_progress -> in_review` | Allowed | Allowed | Assigned issues only (`403` otherwise) |
+| Verify (`in_review -> resolved`) / Reject (`in_review -> in_progress` + `resolutionNote`) | Allowed | Allowed | Denied (`403`) |
+
 ## Current Status
 
-- **Implemented & Verified**: Backend foundation, MongoDB Atlas connection, cookie-based auth, Projects & Team Management APIs, project-level RBAC, and project/member activity logging.
-- **Pending**: Issue management APIs, comment APIs, tester verification workflows, React frontend UI, and persistent automated tests.
+- **Implemented & Verified**: Backend foundation, MongoDB Atlas connection, cookie-based auth, Projects & Team Management APIs, Issue Management & Workflow APIs, project-level RBAC, and atomic activity logging.
+- **Pending**: Comment APIs, React frontend UI, and persistent automated tests.

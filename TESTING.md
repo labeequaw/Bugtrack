@@ -76,20 +76,43 @@ Re-executed after updating `addMember` and `lockActiveProjectForMemberChange` in
 | Archived project add-member guard | Verified `addMember` to an archived project returns `400` (`"Cannot add members to an archived project."`) | Passed (1/1) |
 | Task 1 & Review Regression Re-runs | Re-executed 32-check Task 1 suite (`32/32`) and 12-check review-fix suite (`12/12`) post-edit | Passed (44/44) |
 
+## Task 2: Issue Management Backend Verification - 17 December 2026
+
+Executed against the Express application connected to MongoDB Atlas (`ac-oo8iuc7-shard-00-00.yaimlhf.mongodb.net` / `02`), with synthetic test records deleted in `finally`:
+
+| Suite | Checks Executed | Result |
+|---|---|---|
+| Syntax checks (`node --check`) | `Project.js`, `Issue.js`, `Activity.js`, `issueWorkflow.js`, `issueController.js`, `issueRoutes.js`, `projectRoutes.js` | Passed (7/7) |
+| Auth & Project Isolation | Unauthenticated (`401`), non-member (`403`), cross-project `GET /issues/:issueId` (`404`) | Passed (3/3) |
+| Issue Creation & Concurrency | Dev initial-assign blocked (`403`), non-open initial status rejected (`400`), 5x simultaneous `POST /issues` allocating unique keys `1..5` without changing `project.updatedAt`, concurrent `archiveProject` + `createIssue` (`200`/`201\|400`), archived guard (`400`) | Passed (5/5) |
+| Listing, Search, Pagination | Filters (`type`, `priority`, `assignee`, `assignee=unassigned`), regex-safe search (`issueKey`, `title`, `description`), `page`/`limit` pagination, `oldest` sort, invalid `page=0` (`400`) | Passed (2/2) |
+| Assignment & Workflow RBAC | `admin`/`tester` assign (`200`) & unassign (`200`), `developer` assign denied (`403`), non-member/inactive assignee blocked (`400`), unassigned/other-dev edit blocked (`403`), `open -> in_progress -> in_review` by assigned dev, dev blocked from resolving (`403`), invalid jump `open -> resolved` (`400`), rejection `in_review -> in_progress` requires non-empty `resolutionNote` (`400` without / `200` with), tester resolve (`200`), `resolved` reopen blocked (`400`) | Passed (3/3) |
+| Atomic Rollback & Activity | Simulated `Activity.save` failure rolls back `createIssue` (`issueCounter` unchanged), `updateIssue`, and `assignIssue`; verified `issue_created`, `issue_updated`, `issue_assigned`, `issue_status_changed` in audit log | Passed (2/2) |
+| Project/Team Regression Re-runs | Re-executed 32-check Task 1 integration suite (`32/32`) and 7-check final concurrency/timestamp suite (`7/7`) | Passed (39/39) |
+
+## Issue Permission Hardening Verification - 18 December 2026
+
+Re-executed after tightening `issueWorkflow.js` (`validateIssueUpdatePermissions`) and `issueController.js` against MongoDB Atlas (`ac-oo8iuc7-shard-00-00.yaimlhf.mongodb.net` / `01` / `02`):
+
+| Suite | Checks Executed | Result |
+|---|---|---|
+| Syntax checks (`node --check`) | `server/src/utils/issueWorkflow.js`, `server/src/controllers/issueController.js` | Passed (2/2) |
+| Issue Integration & Concurrency Suite | All 14 checks, including developer `resolutionNote` block on create/update (`403`), combined field + unauthorized status rejection (`403` atomic), developer blocked on `resolved` issues (`403`), admin metadata correction on `resolved` issues without reopening (`200`), combined metadata + status rejection by tester (`200`), 5x concurrent issue creation, rollbacks, and audit logs | Passed (14/14) |
+| Task 1 Regression Suites | `verify_projects_api.js` (`32/32`), `verify_review_fixes.js` (`12/12`), `verify_final_concurrency.js` (`7/7`) | Passed (51/51) |
+
 ### Current Testing Scope
 
 Verified:
 - Dependency audit and dependency-tree checks.
 - Backend process startup and MongoDB Atlas connectivity.
 - Express health endpoint.
-- Registration and `GET /api/auth/me` cookie session behavior (tested as part of Task 1 integration runs).
+- Registration and `GET /api/auth/me` cookie session behavior (tested as part of integration runs).
 - Project management APIs (`/api/projects/*`), key generation, project-level RBAC, archiving, JSON 404 handling, and 500 error redaction.
 - Project team management APIs (`/api/projects/:projectId/members/*`), duplicate checks, atomic transactions, and concurrency-safe last-admin safeguards.
-- Atomic `Activity` audit creation and rollback on project and member mutations.
+- Issue management APIs (`/api/projects/:projectId/issues/*`), atomic issue numbering, filtering/search/pagination, role-based workflow transitions, rejection explanation validation, and atomic `Activity` logging.
 
 Not yet verified / pending implementation:
 - `POST /api/auth/login` and `POST /api/auth/logout` integration checks.
-- Issue management APIs (not yet implemented).
 - Comment APIs (not yet implemented).
 - Persistent unit/integration test suite configured in `package.json` (`npm test`).
 - React frontend and frontend-to-backend integration.

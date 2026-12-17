@@ -15,6 +15,7 @@ const {
 } = require("../controllers/projectMemberController");
 const { protect } = require("../middleware/authMiddleware");
 const { requireProjectAccess } = require("../middleware/projectMiddleware");
+const issueRoutes = require("./issueRoutes");
 
 const router = express.Router();
 
@@ -39,5 +40,7 @@ router.delete(
   requireProjectAccess("admin"),
   removeMember
 );
+
+router.use("/:projectId/issues", issueRoutes);
 
 module.exports = router;

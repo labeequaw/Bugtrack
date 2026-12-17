@@ -52,6 +52,7 @@ server/
       db.js
     controllers/
       authController.js
+      issueController.js
       projectController.js
       projectMemberController.js
     middleware/
@@ -66,12 +67,14 @@ server/
       User.js
     routes/
       authRoutes.js
+      issueRoutes.js
       projectRoutes.js
     services/
       activityService.js
     utils/
       errors.js
       formatters.js
+      issueWorkflow.js
       projectKey.js
       transaction.js
 ```
@@ -86,14 +89,14 @@ server/
 - `middleware/authMiddleware.js`: `protect` session verification and `authorize` global-role check.
 - `middleware/projectMiddleware.js`: `requireProjectAccess` project lookup, membership verification, and project-level role enforcement.
 - `controllers/projectController.js`, `controllers/projectMemberController.js`, & `routes/projectRoutes.js`: Transaction-safe project CRUD/archival, activity listing, and team member management (`/api/projects/*`) with active-project write-lock serialization (`timestamps: false`) for concurrent member additions, admin demotions/removals, and project archiving.
+- `controllers/issueController.js`, `routes/issueRoutes.js`, & `utils/issueWorkflow.js`: Project-scoped issue management APIs (`/api/projects/:projectId/issues/*`), atomic per-project issue numbering (`Project.issueCounter`), filtering/search/pagination/sorting, active-member assignment validation, role-aware status transition workflow, and atomic `Activity` logging.
 - `services/activityService.js`: Session-aware audit activity persistence helper.
 - `utils/errors.js`, `utils/transaction.js`, `utils/projectKey.js`, & `utils/formatters.js`: Client-safe `AppError`, MongoDB `withTransaction` wrapper, unique uppercase project key generation/validation, and safe user summary formatting.
 
 ### Planned modules
 
-- Issue management controllers and routes (creation, assignment, status transitions, tester verification).
 - Comment controllers and routes.
-- Issue-level activity queries and frontend API integration.
+- Frontend API integration and React workspace UI.
 
 ## 5. Security Design
 
@@ -111,22 +114,28 @@ server/
 All six Mongoose models are defined in `server/src/models/`:
 
 - `users`: `User` accounts (`admin`, `tester`, `developer`, `isActive`, `passwordHash` excluded by default).
-- `projects`: `Project` records (`name`, unique uppercase `key`, `description`, `createdBy`, `status`: `active | archived`).
+- `projects`: `Project` records (`name`, unique uppercase `key`, `description`, `createdBy`, `status`: `active | archived`, `issueCounter` for atomic per-project issue numbering).
 - `projectmembers`: `ProjectMember` records (`project`, `user`, project-level `role`, `addedBy`, unique compound index `{ project, user }`).
-- `issues`: `Issue` schema defined (not yet exposed via routes/controllers).
+- `issues`: `Issue` records (`project`, `issueNumber`, `issueKey`, `title`, `description`, `type`, `status`, `priority`, `severity`, `reporter`, `assignee`, `labels`, `dueDate`, `resolutionNote`; unique indexes `{ project, issueNumber }` and `{ project, issueKey }`, plus `{ project, status, createdAt }` and `{ project, assignee }`).
 - `comments`: `Comment` schema defined (not yet exposed via routes/controllers).
-- `activities`: `Activity` audit records for project, membership, and planned issue actions.
+- `activities`: `Activity` audit records for project, membership, and issue lifecycle actions (`issue_created`, `issue_updated`, `issue_assigned`, `issue_status_changed`).
 
 Project membership controls project-level visibility and role permissions (`admin`, `tester`, `developer`) independently of a user's global `User.role`.
 
-## 7. Issue Lifecycle - Planned
+## 7. Issue Lifecycle & Permissions
 
-Open -> In Progress -> In Review -> Resolved
+Implemented status transitions enforced by `utils/issueWorkflow.js`:
 
-Tester verification will determine whether an issue can be accepted
-as resolved or returned to development with an explanation.
+- `open` -> `in_progress` (project `admin`, `tester`, or assigned `developer`)
+- `in_progress` -> `in_review` (project `admin`, `tester`, or assigned `developer`)
+- `in_review` -> `resolved` (project `tester` or `admin` only)
+- `in_review` -> `in_progress` (project `tester` or `admin` only; requires non-empty `resolutionNote` explanation)
 
-Lifecycle transitions will be enforced by the backend.
+Permission summary:
+- View/list issues: all active project members (`admin`, `tester`, `developer`).
+- Create issues: all active project members (only `admin`/`tester` may set initial `assignee` or non-empty `resolutionNote`).
+- Assign/unassign issues: project `admin` and `tester` only (target must be an active `ProjectMember` of the same project).
+- Update issue fields/status: project `admin` and `tester` on any project issue (including legitimate metadata corrections on `resolved` issues without implicitly reopening them); `developer` only on issues assigned to them when `status !== "resolved"` (cannot modify `resolutionNote`, assign issues, or resolve/reject `in_review` issues).
 
 ## 8. Runtime Configuration
 
@@ -148,12 +157,12 @@ Implemented and verified:
 - Authentication endpoints (`/api/auth/register`, `/api/auth/login`, `/api/auth/logout`, `/api/auth/me`) via HTTP integration checks.
 - Project management endpoints (`/api/projects`, `/api/projects/:projectId`, `/api/projects/:projectId/archive`, `/api/projects/:projectId/activities`).
 - Project team management endpoints (`/api/projects/:projectId/members`, `/api/projects/:projectId/members/:memberId`) with project-level RBAC and last-admin safeguards.
+- Issue management endpoints (`/api/projects/:projectId/issues`, `/api/projects/:projectId/issues/:issueId`, `/api/projects/:projectId/issues/:issueId/assign`) with atomic numbering, filtering/search/pagination, role-based workflow transitions, and atomic `Activity` logging.
 
 Implemented as schemas only (API endpoints pending):
-- `Issue` and `Comment` Mongoose models.
+- `Comment` Mongoose model.
 
 Pending:
-- Issue management APIs (reporting, assignment, status transitions, tester verification).
 - Comment APIs.
 - React frontend application (currently Vite starter template).
 - Persistent automated test suite (`npm test`).

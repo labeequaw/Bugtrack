@@ -13,6 +13,13 @@ const issueSchema = new mongoose.Schema(
       required: true,
       min: 1,
     },
+    issueKey: {
+      type: String,
+      required: true,
+      uppercase: true,
+      trim: true,
+      match: [/^[A-Z0-9]+-\d+$/, "Issue key must follow PROJECTKEY-NUMBER format"],
+    },
     title: {
       type: String,
       required: [true, "Issue title is required"],
@@ -64,17 +71,29 @@ const issueSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    resolutionNote: {
+      type: String,
+      trim: true,
+      maxlength: 2000,
+      default: "",
+    },
   },
   {
     timestamps: true,
   }
 );
 
-// Issue numbers must be unique within each project.
+// Issue numbers and issue keys must be unique within each project.
 issueSchema.index(
   { project: 1, issueNumber: 1 },
   { unique: true }
 );
+issueSchema.index(
+  { project: 1, issueKey: 1 },
+  { unique: true }
+);
+issueSchema.index({ project: 1, status: 1, createdAt: -1 });
+issueSchema.index({ project: 1, assignee: 1 });
 
 module.exports =
   mongoose.models.Issue || mongoose.model("Issue", issueSchema);

@@ -160,7 +160,7 @@ To be updated after development and verification.
 - Confirmed server/.env is ignored by Git.
 - Status: Dependencies installed; security audit follow-up pending.
 
-## Dependency Security Remediation — 17 December 2026
+## Dependency Security Remediation â€” 17 December 2026
 
 - Investigated two moderate npm audit findings involving minimatch.
 - Identified minimatch as a transitive dependency of Nodemon 3.1.14.
@@ -256,3 +256,28 @@ Date: 17 December 2026
 - Updated `lockActiveProjectForMemberChange` to pass `timestamps: false` on its lock-only `Project.findOneAndUpdate` (`$inc: { __v: 1 }`), preventing internal lock increments from altering `project.updatedAt`.
 - Re-ran syntax checks (`node --check`), a 7-check final concurrency and timestamp-preservation suite, the 32-check Task 1 integration suite, and the 12-check review-fix suite against MongoDB Atlas (all passed).
 - Status: Task 1 concurrency and timestamp corrections verified; issue management and frontend UI remain pending.
+
+### Activity 17 - Task 2: Issue Management Backend
+Date: 17 December 2026
+
+- Added `issueCounter` to `server/src/models/Project.js` (`default: 0`) for atomic, concurrency-safe per-project issue numbering inside transactions with `timestamps: false`.
+- Updated `server/src/models/Issue.js` with `issueKey` (`PROJECTKEY-NUMBER`), `resolutionNote`, unique `{ project, issueKey }` index, and query indexes `{ project, status, createdAt }` and `{ project, assignee }`.
+- Extended `server/src/models/Activity.js` `action` enum with `issue_assigned` and `issue_status_changed` while preserving existing action values.
+- Created `server/src/utils/issueWorkflow.js` to enforce valid status transitions (`open -> in_progress -> in_review -> resolved` and `in_review -> in_progress` with required `resolutionNote` and `tester`/`admin` role restriction), date/label/enum parsing, and clear validation errors.
+- Implemented `server/src/controllers/issueController.js` (`createIssue`, `listIssues`, `getIssue`, `updateIssue`, `assignIssue`) with project isolation, filtering, regex-safe search across `issueKey`/`title`/`description`, pagination, sorting, active-member assignment checks, and transactional `Activity` logging.
+- Created `server/src/routes/issueRoutes.js` and mounted it at `/:projectId/issues` in `server/src/routes/projectRoutes.js`.
+- Verified with syntax checks (`node --check`), a 13-check Task 2 integration and concurrency suite (including 5x concurrent issue creation and transaction rollback checks), and full re-runs of the 32-check Task 1 regression suite and 7-check final concurrency/timestamp suite against MongoDB Atlas.
+- Status: Task 2 issue management APIs implemented and integration-verified; comments and React frontend UI remain pending.
+
+### Activity 18 - Issue Permission Hardening
+Date: 18 December 2026
+
+- Added `validateIssueUpdatePermissions` in `server/src/utils/issueWorkflow.js` and wired it into `updateIssue` in `server/src/controllers/issueController.js` so developers:
+  - can update only issues assigned to them (`403` otherwise),
+  - cannot modify `resolved` issues (`403`), and
+  - cannot modify or clear `resolutionNote` (`403`).
+- Restricted setting non-empty `resolutionNote` during `createIssue` to project `admin` and `tester` roles (`403` for `developer`).
+- Verified that admins and testers can update metadata (including `resolutionNote`, `priority`, and `labels`) on `resolved` issues without implicitly reopening them, while any status transition out of `resolved` remains rejected (`400`) by `issueWorkflow.js`.
+- Updated the permission matrix and testing logs in `README.md`, `ARCHITECTURE.md`, and `TESTING.md`.
+- Executed syntax checks (`2/2`), the 14-check Issue Integration & Concurrency Suite (`14/14`), and all Task 1 regression suites (`32/32`, `12/12`, `7/7`) against MongoDB Atlas with synthetic test data cleaned up.
+- Status: Task 2 permission hardening verified; comments and frontend UI remain pending.

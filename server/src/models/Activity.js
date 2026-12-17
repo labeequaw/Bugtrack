@@ -24,6 +24,8 @@ const activitySchema = new mongoose.Schema(
       enum: [
         "issue_created",
         "issue_updated",
+        "issue_assigned",
+        "issue_status_changed",
         "status_changed",
         "assignee_changed",
         "comment_added",

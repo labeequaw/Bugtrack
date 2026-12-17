@@ -35,6 +35,11 @@ const projectSchema = new mongoose.Schema(
       enum: ["active", "archived"],
       default: "active",
     },
+    issueCounter: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
   },
   {
     timestamps: true,
