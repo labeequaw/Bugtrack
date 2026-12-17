@@ -42,6 +42,7 @@ The backend uses Mongoose to interact with MongoDB Atlas.
 
 ## 4. Current Backend Structure
 
+```text
 server/
   .env
   src/
@@ -50,30 +51,49 @@ server/
     config/
       db.js
     controllers/
+      authController.js
+      projectController.js
+      projectMemberController.js
     middleware/
+      authMiddleware.js
+      projectMiddleware.js
     models/
+      Activity.js
+      Comment.js
+      Issue.js
+      Project.js
+      ProjectMember.js
+      User.js
     routes/
+      authRoutes.js
+      projectRoutes.js
     services/
+      activityService.js
     utils/
+      errors.js
+      formatters.js
+      projectKey.js
+      transaction.js
+```
 
 ### Implemented modules
 
-- server.js: Loads environment configuration, applies the optional
-  DNS override, connects to MongoDB and starts the HTTP server.
-- app.js: Configures Express, security middleware, request parsing,
-  CORS, rate limiting and the health endpoint.
-- config/db.js: Establishes the MongoDB connection using Mongoose.
+- `server.js`: Loads environment configuration, applies the optional DNS override, connects to MongoDB and starts the HTTP server.
+- `app.js`: Configures Express, security middleware, request parsing, CORS, rate limiting, `/api/health`, `/api/auth`, `/api/projects`, JSON 404 fallback, and centralized error handling (returning generic `"Internal server error."` on unexpected 500 errors while logging details server-side).
+- `config/db.js`: Establishes the MongoDB connection using Mongoose.
+- `models/`: Mongoose schemas for `User`, `Project`, `ProjectMember`, `Issue`, `Comment`, and `Activity`.
+- `controllers/authController.js` & `routes/authRoutes.js`: Cookie-based JWT registration, login, logout, and current-user profile (`/api/auth/*`).
+- `middleware/authMiddleware.js`: `protect` session verification and `authorize` global-role check.
+- `middleware/projectMiddleware.js`: `requireProjectAccess` project lookup, membership verification, and project-level role enforcement.
+- `controllers/projectController.js`, `controllers/projectMemberController.js`, & `routes/projectRoutes.js`: Transaction-safe project CRUD/archival, activity listing, and team member management (`/api/projects/*`) with active-project write-lock serialization (`timestamps: false`) for concurrent member additions, admin demotions/removals, and project archiving.
+- `services/activityService.js`: Session-aware audit activity persistence helper.
+- `utils/errors.js`, `utils/transaction.js`, `utils/projectKey.js`, & `utils/formatters.js`: Client-safe `AppError`, MongoDB `withTransaction` wrapper, unique uppercase project key generation/validation, and safe user summary formatting.
 
 ### Planned modules
 
-- models/: MongoDB/Mongoose schemas.
-- controllers/: Request handling and response generation.
-- routes/: REST API route definitions.
-- middleware/: Authentication, authorization and validation.
-- services/: Business logic.
-- utils/: Shared utility functions.
-
-These modules are planned and are not yet implemented.
+- Issue management controllers and routes (creation, assignment, status transitions, tester verification).
+- Comment controllers and routes.
+- Issue-level activity queries and frontend API integration.
 
 ## 5. Security Design
 
@@ -86,25 +106,18 @@ These modules are planned and are not yet implemented.
 - Password hashing and JWT authentication are planned.
 - Authorization will be enforced by backend middleware.
 
-## 6. Database Design - Planned
+## 6. Database Design
 
-The planned MongoDB collections are:
+All six Mongoose models are defined in `server/src/models/`:
 
-- users
-- projects
-- project_members
-- issues
-- comments
-- activities
+- `users`: `User` accounts (`admin`, `tester`, `developer`, `isActive`, `passwordHash` excluded by default).
+- `projects`: `Project` records (`name`, unique uppercase `key`, `description`, `createdBy`, `status`: `active | archived`).
+- `projectmembers`: `ProjectMember` records (`project`, `user`, project-level `role`, `addedBy`, unique compound index `{ project, user }`).
+- `issues`: `Issue` schema defined (not yet exposed via routes/controllers).
+- `comments`: `Comment` schema defined (not yet exposed via routes/controllers).
+- `activities`: `Activity` audit records for project, membership, and planned issue actions.
 
-Project membership will support project-specific access control.
-
-Issue records will support assignment, severity, priority and lifecycle
-tracking.
-
-Comments and activities will provide discussion and audit history.
-
-The schemas and relationships are subject to implementation and testing.
+Project membership controls project-level visibility and role permissions (`admin`, `tester`, `developer`) independently of a user's global `User.role`.
 
 ## 7. Issue Lifecycle - Planned
 
@@ -130,19 +143,17 @@ requirement.
 ## 9. Current Implementation Status
 
 Implemented and verified:
-- Express application foundation.
-- MongoDB Atlas connection.
-- Environment configuration.
-- Security and request middleware.
-- API rate limiting.
-- Health endpoint.
-- Backend runtime startup.
+- Express application foundation, security middleware, rate limiting, and `/api/health`.
+- MongoDB Atlas connection and environment configuration.
+- Authentication endpoints (`/api/auth/register`, `/api/auth/login`, `/api/auth/logout`, `/api/auth/me`) via HTTP integration checks.
+- Project management endpoints (`/api/projects`, `/api/projects/:projectId`, `/api/projects/:projectId/archive`, `/api/projects/:projectId/activities`).
+- Project team management endpoints (`/api/projects/:projectId/members`, `/api/projects/:projectId/members/:memberId`) with project-level RBAC and last-admin safeguards.
+
+Implemented as schemas only (API endpoints pending):
+- `Issue` and `Comment` Mongoose models.
 
 Pending:
-- Database models.
-- Authentication and authorization.
-- Project management APIs.
-- Issue management APIs.
-- Comments and activity history.
-- React frontend.
-- Automated backend and frontend tests.
+- Issue management APIs (reporting, assignment, status transitions, tester verification).
+- Comment APIs.
+- React frontend application (currently Vite starter template).
+- Persistent automated test suite (`npm test`).

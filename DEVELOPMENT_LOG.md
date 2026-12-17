@@ -160,7 +160,7 @@ To be updated after development and verification.
 - Confirmed server/.env is ignored by Git.
 - Status: Dependencies installed; security audit follow-up pending.
 
-## Dependency Security Remediation — 17 December 2026
+## Dependency Security Remediation â€” 17 December 2026
 
 - Investigated two moderate npm audit findings involving minimatch.
 - Identified minimatch as a transitive dependency of Nodemon 3.1.14.
@@ -223,3 +223,36 @@ Date: 17 December 2026
 - Resolution for local development: Added configurable DNS_SERVERS support to server.js and server/.env.
 - Status: Local development workaround implemented and backend connection verified.
 
+### Activity 14 - Task 1: Projects and Team Management APIs
+Date: 17 December 2026
+
+- Preserved the existing authentication implementation (`authController.js`, `authMiddleware.js`, `authRoutes.js`).
+- Extended `server/src/models/Activity.js` `action` enum with `project_updated`, `project_archived`, `member_role_updated`, and `member_removed`.
+- Added `server/src/utils/projectKey.js` to validate and auto-generate unique 2-10 character uppercase alphanumeric project keys.
+- Added `server/src/utils/formatters.js` to format user summaries without exposing sensitive fields such as `passwordHash`.
+- Added `server/src/services/activityService.js` to record project and team activity logs.
+- Added `server/src/middleware/projectMiddleware.js` (`requireProjectAccess`) to validate project IDs, verify project membership, and enforce project-level roles (`admin`, `tester`, `developer`).
+- Implemented `server/src/controllers/projectController.js` (`createProject`, `listProjects`, `getProject`, `updateProject`, `archiveProject`, `listProjectActivities`).
+- Implemented `server/src/controllers/projectMemberController.js` (`listMembers`, `addMember`, `updateMemberRole`, `removeMember`) with duplicate-membership prevention and last-admin demotion/removal safeguards.
+- Created `server/src/routes/projectRoutes.js` and mounted `/api/projects` in `server/src/app.js` alongside JSON 404 and centralized error-handling middleware.
+- Verified all 32 end-to-end HTTP + MongoDB Atlas integration checks via a temporary verification script and cleaned up synthetic test records.
+- Status: Task 1 implemented and integration-verified; issue management and frontend UI remain pending.
+
+### Activity 15 - Task 1 Code Review Fixes (Transactions, Concurrency, and Error Redaction)
+Date: 17 December 2026
+
+- Added `server/src/utils/errors.js` (`AppError` for client-safe 4xx errors) and `server/src/utils/transaction.js` (`runInTransaction` using Mongoose `session.withTransaction` on MongoDB Atlas).
+- Updated `server/src/app.js` error handler to log full unexpected errors on the server while always returning a generic `"Internal server error."` message on HTTP 500, preserving safe client messages for `AppError`, `ValidationError`, `CastError`, duplicate-key (`11000`), and malformed JSON errors.
+- Updated `server/src/services/activityService.js` and `server/src/utils/projectKey.js` to accept Mongoose `session` so project/member writes and `Activity` writes commit or roll back atomically without swallowing errors.
+- Updated `server/src/controllers/projectController.js` (`createProject`, `updateProject`, `archiveProject`) and `server/src/controllers/projectMemberController.js` (`addMember`, `updateMemberRole`, `removeMember`) to run inside MongoDB ACID transactions.
+- Serialized concurrent admin demotions/removals in `updateMemberRole` and `removeMember` by acquiring a write lock on the active parent `Project` document inside the transaction (`findOneAndUpdate` with `returnDocument: "after"`), preventing write-skew zero-admin races.
+- Verified with syntax checks (`node --check`), the 32-check Task 1 integration suite, and a 12-check concurrency, transaction rollback, and 500-error redaction suite against MongoDB Atlas.
+- Status: Review fixes implemented and verified; issue management and frontend UI remain pending.
+
+### Activity 16 - Final Task 1 Concurrency and Timestamp Correction
+Date: 17 December 2026
+
+- Updated `addMember` in `server/src/controllers/projectMemberController.js` to acquire `lockActiveProjectForMemberChange` inside the MongoDB transaction, preventing member additions from committing after a concurrent `archiveProject` transaction.
+- Updated `lockActiveProjectForMemberChange` to pass `timestamps: false` on its lock-only `Project.findOneAndUpdate` (`$inc: { __v: 1 }`), preventing internal lock increments from altering `project.updatedAt`.
+- Re-ran syntax checks (`node --check`), a 7-check final concurrency and timestamp-preservation suite, the 32-check Task 1 integration suite, and the 12-check review-fix suite against MongoDB Atlas (all passed).
+- Status: Task 1 concurrency and timestamp corrections verified; issue management and frontend UI remain pending.

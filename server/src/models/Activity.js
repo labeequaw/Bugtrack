@@ -28,7 +28,11 @@ const activitySchema = new mongoose.Schema(
         "assignee_changed",
         "comment_added",
         "project_created",
+        "project_updated",
+        "project_archived",
         "member_added",
+        "member_role_updated",
+        "member_removed",
       ],
     },
     details: {
