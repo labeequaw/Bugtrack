@@ -148,3 +148,78 @@ To be updated after development and verification.
 - Confirmed that CodeZero can communicate with the configured AI provider.
 - Status: Completed.
 
+
+### Activity 06 - Backend Package Initialisation
+- Initialised the root npm package for the BugTrack monorepo.
+- Installed Express, Mongoose, dotenv, CORS, cookie-parser,
+  bcryptjs, jsonwebtoken, Helmet and express-rate-limit.
+- Installed nodemon as a development dependency.
+- Configured npm audit and attempted a non-forced vulnerability fix.
+- Two moderate minimatch dependency vulnerabilities remain under investigation.
+- Configured Git ignore verification for root and server environment files.
+- Confirmed server/.env is ignored by Git.
+- Status: Dependencies installed; security audit follow-up pending.
+
+## Dependency Security Remediation — 17 December 2026
+
+- Investigated two moderate npm audit findings involving minimatch.
+- Identified minimatch as a transitive dependency of Nodemon 3.1.14.
+- Avoided the potentially breaking `npm audit fix --force` operation.
+- Removed Nodemon to eliminate the vulnerable dependency chain.
+- Configured Node.js native watch mode for backend development.
+- Updated the dev:server script to:
+  node --watch server/src/server.js
+- Verified the updated npm scripts.
+- Ran npm audit: 0 vulnerabilities.
+- Ran npm ls nodemon minimatch: no matching dependencies.
+- Status: Dependency security remediation verified.
+
+### Activity 12 - Backend Foundation Implementation
+Date: 17 December 2026
+
+- Created the backend directory structure under server/src.
+- Created the Express application entry module: app.js.
+- Created the backend startup module: server.js.
+- Created the MongoDB connection module: config/db.js.
+- Configured dotenv to load server/.env.
+- Added Helmet security middleware.
+- Configured CORS with credentials and the React client origin.
+- Configured JSON and URL-encoded request parsing.
+- Added cookie-parser middleware.
+- Configured API rate limiting for /api routes.
+- Added the GET /api/health endpoint.
+- Configured Mongoose to connect to MongoDB Atlas.
+- Configured the backend development script to use Node.js native watch mode.
+- Updated express-rate-limit to use its named CommonJS export.
+- Status: Backend foundation implemented and runtime verified.
+
+### Activity 13 - MongoDB Atlas and Backend Runtime Verification
+Date: 17 December 2026
+
+- Investigated MongoDB Atlas connection failure caused by Node.js DNS resolution.
+- Confirmed that Node.js initially used 127.0.0.1 as its DNS server.
+- Confirmed that the Wi-Fi router DNS server successfully resolved Google and MongoDB Atlas SRV records.
+- Identified Windows Internet Connection Sharing (SharedAccess) as the process associated with UDP port 53.
+- Verified MongoDB Atlas connectivity using Mongoose with an explicit DNS resolver.
+- Added configurable DNS_SERVERS environment configuration for local development.
+- Configured server.js to apply the optional DNS server override before database connection.
+- Started the backend using npm run dev:server.
+- Verified successful MongoDB Atlas connection.
+- Verified Express API startup on port 5000.
+- Verified the development environment configuration.
+- Tested GET /api/health using Invoke-RestMethod.
+- Received success: true and the expected API-running message.
+- Corrected the express-rate-limit deprecated default-export usage.
+- Verified successful automatic backend restart without the deprecation warning.
+- Status: Backend startup, MongoDB connectivity and health endpoint verified.
+
+### Troubleshooting Record 03 - Node.js DNS Resolution
+- Issue: MongoDB Atlas connection failed with querySrv ECONNREFUSED.
+- Investigation: Compared Windows DNS resolution with Node.js DNS resolution.
+- Finding: Windows DNS resolution worked, while Node.js default DNS resolution failed.
+- Finding: Node.js reported 127.0.0.1 as its configured DNS server.
+- Verification: Explicitly setting the router DNS server in a temporary Node.js process resolved Atlas SRV records.
+- Verification: Mongoose successfully connected to MongoDB Atlas using that resolver.
+- Resolution for local development: Added configurable DNS_SERVERS support to server.js and server/.env.
+- Status: Local development workaround implemented and backend connection verified.
+
