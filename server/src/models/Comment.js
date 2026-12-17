@@ -6,16 +6,20 @@ const commentSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Issue",
       required: true,
-      index: true,
+    },
+    project: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Project",
+      required: true,
     },
     author: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
     },
-    body: {
+    content: {
       type: String,
-      required: [true, "Comment cannot be empty"],
+      required: [true, "Comment content is required"],
       trim: true,
       minlength: 1,
       maxlength: 3000,
@@ -23,6 +27,9 @@ const commentSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+commentSchema.index({ issue: 1, createdAt: 1, _id: 1 });
+commentSchema.index({ project: 1, createdAt: -1 });
 
 module.exports =
   mongoose.models.Comment || mongoose.model("Comment", commentSchema);

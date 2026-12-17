@@ -98,5 +98,26 @@ Required environment variables in `server/.env` (do not commit `.env`):
 
 ## Current Status
 
-- **Implemented & Verified**: Backend foundation, MongoDB Atlas connection, cookie-based auth, Projects & Team Management APIs, Issue Management & Workflow APIs, project-level RBAC, and atomic activity logging.
-- **Pending**: Comment APIs, React frontend UI, and persistent automated tests.
+
+- **Implemented & Verified**: Backend foundation, MongoDB Atlas connection, cookie-based authentication, Projects & Team Management APIs, Issue Management & Workflow APIs, Comments API, project-level RBAC, and atomic activity logging.
+- **Pending**: React frontend UI and integration, login/logout integration checks, and integration of automated tests into the npm test command.
+
+### Comments (`/api/projects/:projectId/issues/:issueId/comments`, requires authentication and project membership)
+
+- `GET .../comments` — List issue comments in chronological order with pagination (`page`, `limit`; default limit 20, maximum 100).
+- `POST .../comments` — Add a comment. Content is trimmed and must contain 1–3000 characters.
+- `PATCH .../comments/:commentId` — Edit a comment. Only its author may edit it.
+- `DELETE .../comments/:commentId` — Delete a comment. The author or a project admin may delete it.
+
+All comment operations are scoped to the specified project and issue. Comment mutations are blocked for archived projects. Comment changes and their corresponding activity records are written transactionally.
+
+#### Comment Permission Matrix
+
+| Action | Project `admin` | Project `tester` | Project `developer` |
+|---|---|---|---|
+| List comments | Allowed | Allowed | Allowed |
+| Add comment | Allowed | Allowed | Allowed |
+| Edit own comment | Allowed | Allowed | Allowed |
+| Edit another member's comment | Denied (`403`) | Denied (`403`) | Denied (`403`) |
+| Delete own comment | Allowed | Allowed | Allowed |
+| Delete another member's comment | Allowed | Denied (`403`) | Denied (`403`) |

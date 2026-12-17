@@ -281,3 +281,16 @@ Date: 18 December 2026
 - Updated the permission matrix and testing logs in `README.md`, `ARCHITECTURE.md`, and `TESTING.md`.
 - Executed syntax checks (`2/2`), the 14-check Issue Integration & Concurrency Suite (`14/14`), and all Task 1 regression suites (`32/32`, `12/12`, `7/7`) against MongoDB Atlas with synthetic test data cleaned up.
 - Status: Task 2 permission hardening verified; comments and frontend UI remain pending.
+
+### Activity 19 - Task 3: Comments API Implementation and Integration Verification
+Date: 18 December 2026
+
+- Implemented `server/src/models/Comment.js` with project, issue, author, and content references, content constraints, timestamps, and query indexes.
+- Extended `server/src/models/Activity.js` with `comment_added`, `comment_updated`, and `comment_deleted` actions.
+- Implemented `server/src/controllers/commentController.js` with comment listing, creation, editing, and deletion.
+- Added project- and issue-scoped comment routes in `server/src/routes/issueRoutes.js`.
+- Enforced project membership, author-only editing, author-or-admin deletion, content validation, pagination validation, and active-project mutation restrictions.
+- Used MongoDB transactions for comment mutations and corresponding activity records.
+- Added `scripts/verify_comments_api.js` as a reusable integration verification script.
+- Executed the script against the backend and MongoDB Atlas. All 16 checks passed, covering authentication, membership isolation, creation, validation, pagination, edit/delete authorization, activity records, and deletion persistence.
+- Status: Comments API implemented and integration-verified (16/16). React frontend, frontend integration, dedicated transaction/archival edge-case tests, and npm test-runner configuration remain pending.

@@ -105,9 +105,10 @@ server/
 - Helmet provides HTTP security headers.
 - CORS is configured for the frontend origin.
 - API requests are rate-limited.
-- Cookie parsing is enabled for future cookie-based authentication.
-- Password hashing and JWT authentication are planned.
-- Authorization will be enforced by backend middleware.
+- Cookie parsing supports HTTP-only JWT authentication cookies.
+- Passwords are hashed using bcryptjs.
+- JWT authentication is enforced by authentication middleware.
+- Project-level authorization is enforced by project membership middleware.
 
 ## 6. Database Design
 
@@ -117,8 +118,8 @@ All six Mongoose models are defined in `server/src/models/`:
 - `projects`: `Project` records (`name`, unique uppercase `key`, `description`, `createdBy`, `status`: `active | archived`, `issueCounter` for atomic per-project issue numbering).
 - `projectmembers`: `ProjectMember` records (`project`, `user`, project-level `role`, `addedBy`, unique compound index `{ project, user }`).
 - `issues`: `Issue` records (`project`, `issueNumber`, `issueKey`, `title`, `description`, `type`, `status`, `priority`, `severity`, `reporter`, `assignee`, `labels`, `dueDate`, `resolutionNote`; unique indexes `{ project, issueNumber }` and `{ project, issueKey }`, plus `{ project, status, createdAt }` and `{ project, assignee }`).
-- `comments`: `Comment` schema defined (not yet exposed via routes/controllers).
-- `activities`: `Activity` audit records for project, membership, and issue lifecycle actions (`issue_created`, `issue_updated`, `issue_assigned`, `issue_status_changed`).
+- `comments`: `Comment` records with project, issue, author, content, timestamps, and query indexes.
+- `activities`: `Activity` audit records for project, membership, issue, and comment lifecycle actions, including `comment_added`, `comment_updated`, and `comment_deleted`.
 
 Project membership controls project-level visibility and role permissions (`admin`, `tester`, `developer`) independently of a user's global `User.role`.
 
@@ -155,14 +156,13 @@ Implemented and verified:
 - Express application foundation, security middleware, rate limiting, and `/api/health`.
 - MongoDB Atlas connection and environment configuration.
 - Authentication endpoints (`/api/auth/register`, `/api/auth/login`, `/api/auth/logout`, `/api/auth/me`) via HTTP integration checks.
-- Project management endpoints (`/api/projects`, `/api/projects/:projectId`, `/api/projects/:projectId/archive`, `/api/projects/:projectId/activities`).
-- Project team management endpoints (`/api/projects/:projectId/members`, `/api/projects/:projectId/members/:memberId`) with project-level RBAC and last-admin safeguards.
-- Issue management endpoints (`/api/projects/:projectId/issues`, `/api/projects/:projectId/issues/:issueId`, `/api/projects/:projectId/issues/:issueId/assign`) with atomic numbering, filtering/search/pagination, role-based workflow transitions, and atomic `Activity` logging.
-
-Implemented as schemas only (API endpoints pending):
-- `Comment` Mongoose model.
+- Project management endpoints and project team management endpoints with project-level RBAC and last-admin safeguards.
+- Issue management endpoints with atomic numbering, filtering/search/pagination, role-based workflow transitions, and atomic `Activity` logging.
+- Comment APIs for listing, creating, editing, and deleting issue comments.
+- Comment authorization, project/issue isolation, content validation, pagination, and archived-project mutation protection.
+- Transactional comment and corresponding activity-record writes.
 
 Pending:
-- Comment APIs.
 - React frontend application (currently Vite starter template).
-- Persistent automated test suite (`npm test`).
+- Frontend-to-backend integration.
+- Persistent automated test-runner configuration and integration of test scripts into `npm test`.

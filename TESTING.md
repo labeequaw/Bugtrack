@@ -113,6 +113,43 @@ Verified:
 
 Not yet verified / pending implementation:
 - `POST /api/auth/login` and `POST /api/auth/logout` integration checks.
-- Comment APIs (not yet implemented).
+- Comments API integration verification: 16/16 checks passed (18 December 2026).
 - Persistent unit/integration test suite configured in `package.json` (`npm test`).
 - React frontend and frontend-to-backend integration.
+## Comments API Integration Verification — 18 December 2026
+
+Executed `node scripts/verify_comments_api.js` against the backend connected to MongoDB Atlas, using isolated synthetic users, project, and issue records.
+
+| Area | Verification | Result |
+|---|---|---|
+| Authentication | Unauthenticated requests rejected (`401`) | Passed |
+| Project membership | Non-member access rejected (`403`) | Passed |
+| Creation | Project member creates a comment; content is trimmed | Passed |
+| Content validation | Empty, non-string, and over-3000-character content rejected (`400`) | Passed |
+| Request validation | Unsupported request fields rejected (`400`) | Passed |
+| Listing | Member can list comments with pagination | Passed |
+| Pagination | Invalid pagination rejected (`400`) | Passed |
+| Editing | Author can edit their own comment (`200`) | Passed |
+| Edit authorization | Another member cannot edit the comment (`403`) | Passed |
+| Delete authorization | Non-author developer cannot delete another member's comment (`403`) | Passed |
+| Admin moderation | Project admin can delete another member's comment (`200`) | Passed |
+| Activity logging | Comment activity records created and verified | Passed |
+| Persistence | Deleted comment is no longer stored | Passed |
+
+**Result: 16/16 integration checks passed.**
+
+The script uses temporary synthetic records and attempts cleanup in its finalization step.
+
+### Current Testing Scope — Update
+
+Verified:
+- Backend startup and MongoDB Atlas connectivity.
+- Project/team APIs and their previously recorded regression suites.
+- Issue APIs, workflow permissions, and their previously recorded regression suites.
+- Comments API authentication, membership isolation, creation, validation, pagination, edit/delete authorization, activity logging, and deletion persistence (16/16).
+
+Not yet verified:
+- Dedicated login/logout integration checks.
+- React frontend and frontend-to-backend integration.
+- Persistent test runner configured through `npm test`.
+- Dedicated comment transaction rollback and archived-project mutation integration checks.
