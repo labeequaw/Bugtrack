@@ -285,3 +285,32 @@ GitHub: https://github.com/labeequaw/Bugtrack
 
 **Project:** BugTrack
 **Description:** Software Issue and Quality Management Platform
+
+## AI Development Experience - Code0
+
+Code0 was configured and evaluated as part of the BugTrack development environment.
+
+The following five Code0-related tasks were completed:
+
+1. **Extension installation:** Installed and configured the CodeZero extension in Visual Studio Code.
+2. **AI provider configuration:** Configured GitHub Copilot as the AI provider, with the Default model and Code-Zero agent.
+3. **Repository integration:** Connected the BugTrack GitHub repository to Code0.
+4. **Repository indexing:** Verified repository indexing, including six indexed project files.
+5. **AI session verification:** Tested AI-session communication with a basic prompt and confirmed a successful response.
+
+**Usage scope:** Code0 was not used to generate, modify, debug, or implement the application's source code. Its use was limited to environment configuration, repository integration, indexing, and basic AI-session verification.
+
+The application implementation and testing were performed separately. Further details are available in `CODE0_USAGE.md` and `DEVELOPMENT_LOG.md`.
+## Application Screenshots
+
+### Login
+![BugTrack Login](docs/screenshots/01-login.png)
+
+### Project Dashboard
+![BugTrack Dashboard](docs/screenshots/02-dashboard.png)
+
+### Issue Workspace
+![BugTrack Issues](docs/screenshots/03-issues.png)
+
+### Issue Details, Comments and Assignment
+![BugTrack Issue Details](docs/screenshots/04-issue-details.png)
