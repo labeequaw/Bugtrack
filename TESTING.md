@@ -117,14 +117,13 @@ Re-executed after tightening `issueWorkflow.js` (`validateIssueUpdatePermissions
 - Manual browser verification of issue assignment and unassignment, including persistence after refresh.
 
 **Not yet verified / pending:**
-- Dedicated `POST /api/auth/login` and `POST /api/auth/logout` integration checks.
+- Dedicated automated integration checks for `POST /api/auth/login` and `POST /api/auth/logout` (manual browser login/logout verification has passed).
 - Persistent unit/integration test runner configured through `npm test`.
 - Automated React frontend tests.
 - Dedicated comment transaction rollback and archived-project mutation integration checks.
 - Comprehensive end-to-end regression testing across all frontend and backend workflows.
 - Responsive layout testing across different screen sizes and browsers.
-### Authentication — Manual Frontend Verification
-
+### Authentication - Manual Frontend Verification
 Date: 18 December 2026
 
 | Test Case | Expected Result | Actual Result | Status |
