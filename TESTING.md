@@ -170,3 +170,24 @@ Date: 18 December 2026
 | Refresh after project creation | Project remains visible | Project remained visible after refresh | PASS |
 
 Project creation and persistence were manually verified through the browser.
+### Additional Project and Assignment Verification
+
+Date: 18 December 2026
+
+| Test Case | Expected Result | Actual Result | Status |
+|---|---|---|---|
+| Create another project using an existing key | Duplicate key is rejected | Error: A project with this key already exists | PASS |
+| Assign an issue to a project member | Selected assignee is saved | Assignee displayed correctly | PASS |
+| Unassign an issue | Assignee is cleared | Issue displayed as Unassigned | PASS |
+
+### Production Build Verification
+
+Date: 18 December 2026
+
+- Executed `npm run build` inside the client directory.
+- Vite production build completed successfully.
+- 37 modules transformed.
+- JavaScript bundle: 245.57 kB (74.69 kB gzipped).
+- CSS bundle: 14.92 kB (3.86 kB gzipped).
+
+**Result:** PASS

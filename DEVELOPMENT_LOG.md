@@ -381,3 +381,29 @@ All four project creation and persistence scenarios passed manual browser verifi
 
 ### Status
 Completed — manual browser verification.
+## Activity 25 — Assignment, Project Validation, and Production Build Verification
+
+**Date:** 18 December 2026
+
+### Work Completed
+- Tested duplicate project key validation and confirmed duplicate keys are rejected.
+- Assigned BT-1 to a project member and verified the selected assignee.
+- Unassigned BT-1 and verified that the assignee was cleared.
+- Ran `npm run build` in the client directory.
+- Confirmed that the Vite production build completed successfully with 37 modules transformed.
+- Updated TESTING.md with the additional verification results.
+
+### Verification Results
+- Duplicate project key validation: PASS.
+- Issue assignment: PASS.
+- Issue unassignment: PASS.
+- Frontend production build: PASS.
+
+### Remaining Work
+- Dedicated frontend search and additional issue filters.
+- Frontend project member management interface.
+- Improved validation feedback for empty comments.
+- Responsive testing and final end-to-end regression testing.
+
+### Status
+Completed — manual browser verification and successful production build.
