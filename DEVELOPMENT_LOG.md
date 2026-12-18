@@ -311,4 +311,21 @@ Date: 18 December 2026
   - Assigned the issue to Labeequa Waheed and confirmed the assignment persisted after refresh.
   - Unassigned the issue and confirmed the unassigned state persisted after refresh.
 - Ran `npm run build` in the client directory. Vite production build completed successfully (37 modules transformed).
-- Status: Core issue, comment, and assignment frontend workflows manually verified. Dedicated frontend automated tests, authentication edge-case testing, responsive testing, and final end-to-end regression testing remain pending.
+- Status: Core issue, comment, assignment, login, logout, and session persistence workflows manually verified. Dedicated frontend automated tests, responsive testing, and final end-to-end regression testing remain pending.
+## Activity 21 — Authentication and Session Persistence Verification
+
+**Date:** 18 December 2026
+
+### Work Completed
+- Tested login using an existing BugTrack account.
+- Verified successful redirection to the dashboard after login.
+- Tested logout and verified redirection to the login screen.
+- Refreshed the browser while authenticated and confirmed that the session was restored.
+- Refreshed the browser after logout and confirmed that the user remained unauthenticated.
+- Updated `TESTING.md` with the authentication test results.
+
+### Verification Results
+All four manual authentication scenarios passed.
+
+### Status
+Completed — manual browser verification.

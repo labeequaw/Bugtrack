@@ -123,3 +123,15 @@ Re-executed after tightening `issueWorkflow.js` (`validateIssueUpdatePermissions
 - Dedicated comment transaction rollback and archived-project mutation integration checks.
 - Comprehensive end-to-end regression testing across all frontend and backend workflows.
 - Responsive layout testing across different screen sizes and browsers.
+### Authentication — Manual Frontend Verification
+
+Date: 18 December 2026
+
+| Test Case | Expected Result | Actual Result | Status |
+|---|---|---|---|
+| Login using existing account credentials | User is redirected to the dashboard | Dashboard opened successfully | PASS |
+| Logout from the application | User is returned to the login screen | Login screen displayed | PASS |
+| Refresh while authenticated | Existing session is restored | Dashboard displayed without requiring login | PASS |
+| Refresh after logout | User remains unauthenticated | Login screen remained displayed | PASS |
+
+All four authentication scenarios passed manual browser verification.
