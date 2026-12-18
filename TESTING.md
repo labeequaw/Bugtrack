@@ -135,3 +135,15 @@ Date: 18 December 2026
 | Refresh after logout | User remains unauthenticated | Login screen remained displayed | PASS |
 
 All four authentication scenarios passed manual browser verification.
+### Issue Workflow — Manual Frontend Verification
+
+Date: 18 December 2026
+
+| Test Case | Expected Result | Actual Result | Status |
+|---|---|---|---|
+| Change issue from Open to In Progress | Status updates successfully | Updated successfully | PASS |
+| Change issue from In Progress to In Review | Status updates successfully | Updated successfully | PASS |
+| Change issue from In Review to Resolved | Status updates successfully | Updated successfully | PASS |
+| Refresh after resolving an issue | Resolved status persists | Resolved status remained after refresh | PASS |
+
+The complete issue lifecycle was manually verified through the browser.

@@ -329,3 +329,20 @@ All four manual authentication scenarios passed.
 
 ### Status
 Completed — manual browser verification.
+## Activity 22 — Issue Lifecycle and Status Persistence Verification
+
+**Date:** 18 December 2026
+
+### Work Completed
+- Opened the BugTrack Development project.
+- Tested the transition from Open to In Progress.
+- Tested the transition from In Progress to In Review.
+- Tested the transition from In Review to Resolved.
+- Refreshed the browser and confirmed that the Resolved status persisted.
+- Updated TESTING.md with the manual issue workflow test results.
+
+### Verification Results
+All tested issue status transitions passed manual browser verification.
+
+### Status
+Completed — manual browser verification.
