@@ -346,3 +346,21 @@ All tested issue status transitions passed manual browser verification.
 
 ### Status
 Completed — manual browser verification.
+## Activity 23 — Comment Workflow Manual Verification
+
+**Date:** 18 December 2026
+
+### Work Completed
+- Tested empty comment submission and confirmed that it is blocked.
+- Observed that empty comment submission does not display a validation message.
+- Submitted a valid comment successfully.
+- Verified that the comment appears in the issue discussion.
+- Refreshed the browser and confirmed that the comment persists.
+- Updated TESTING.md with the manual comment test results.
+
+### Verification Results
+Valid comment creation and persistence passed manual browser verification.
+Empty comment submission was blocked, with an improvement identified for user-facing validation feedback.
+
+### Status
+Completed — manual browser verification.

@@ -147,3 +147,14 @@ Date: 18 December 2026
 | Refresh after resolving an issue | Resolved status persists | Resolved status remained after refresh | PASS |
 
 The complete issue lifecycle was manually verified through the browser.
+### Comments — Manual Frontend Verification
+
+Date: 18 December 2026
+
+| Test Case | Expected Result | Actual Result | Status |
+|---|---|---|---|
+| Submit an empty comment | Submission is blocked | Submission was blocked; no validation message appeared | PASS |
+| Submit a valid comment | Comment is created and displayed | Comment appeared successfully | PASS |
+| Refresh after submitting a comment | Comment persists | Comment remained visible after refresh | PASS |
+
+Note: Empty comment validation would benefit from clearer user-facing feedback.
