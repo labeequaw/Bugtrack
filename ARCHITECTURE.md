@@ -39,7 +39,7 @@ MongoDB Atlas
 
 The frontend communicates with the backend through REST APIs.
 The backend uses Mongoose to interact with MongoDB Atlas.
-## 3.1 Frontend Architecture
+## 3 Frontend Architecture
 
 The React application is organized around the following components:
 
@@ -60,7 +60,6 @@ client/
 The frontend communicates with the backend through REST endpoints. Authentication cookies are sent with API requests using `credentials: "include"`.
 
 ## 4. Current Backend Structure
-
 ```text
 server/
   .env
@@ -180,17 +179,7 @@ requirement.
 Implemented and verified:
 - Express application foundation, security middleware, rate limiting, and `/api/health`.
 - MongoDB Atlas connection and environment configuration.
-- Authentication endpoints (`/api/auth/register`, `/api/auth/login`, `/api/auth/logout`, `/api/auth/me`) via HTTP integration checks.
-- Project management endpoints and project team management endpoints with project-level RBAC and last-admin safeguards.
-- Issue management endpoints with atomic numbering, filtering/search/pagination, role-based workflow transitions, and atomic `Activity` logging.
-- Comment APIs for listing, creating, editing, and deleting issue comments.
-- Comment authorization, project/issue isolation, content validation, pagination, and archived-project mutation protection.
-- Transactional comment and corresponding activity-record writes.
-
-Implemented and verified:
-- Express application foundation, security middleware, rate limiting, and `/api/health`.
-- MongoDB Atlas connection and environment configuration.
-- Authentication endpoints and cookie-based session handling.
+- Authentication endpoints and cookie-based session handling; login, logout, and session restoration manually verified through the browser.
 - Project management and team management endpoints with project-level RBAC and last-admin safeguards.
 - Issue management endpoints with atomic numbering, filtering/search/pagination, role-based workflow transitions, and atomic Activity logging.
 - Comment APIs for listing, creating, editing, and deleting issue comments.
@@ -201,7 +190,7 @@ Implemented and verified:
 - Successful Vite production build (`npm run build`).
 
 Pending:
-- Dedicated login/logout integration checks.
+- Dedicated automated HTTP integration checks for login/logout.
 - Automated frontend tests.
 - Persistent automated test-runner configuration and integration into `npm test`.
 - Comprehensive end-to-end regression testing and responsive layout testing.
