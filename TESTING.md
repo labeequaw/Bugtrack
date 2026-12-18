@@ -158,3 +158,15 @@ Date: 18 December 2026
 | Refresh after submitting a comment | Comment persists | Comment remained visible after refresh | PASS |
 
 Note: Empty comment validation would benefit from clearer user-facing feedback.
+### Project Management — Manual Frontend Verification
+
+Date: 18 December 2026
+
+| Test Case | Expected Result | Actual Result | Status |
+|---|---|---|---|
+| Submit empty project name and key | Submission is blocked with validation | Validation message displayed | PASS |
+| Submit a one-character project key | Submission is rejected | Validation message displayed | PASS |
+| Create project with valid name and key | Project is created | Quality Assurance Test (QA) created successfully | PASS |
+| Refresh after project creation | Project remains visible | Project remained visible after refresh | PASS |
+
+Project creation and persistence were manually verified through the browser.

@@ -364,3 +364,20 @@ Empty comment submission was blocked, with an improvement identified for user-fa
 
 ### Status
 Completed — manual browser verification.
+## Activity 24 — Project Creation and Persistence Verification
+
+**Date:** 18 December 2026
+
+### Work Completed
+- Tested project creation with empty required fields.
+- Verified that empty project name and project key are rejected.
+- Tested project key validation using a one-character key.
+- Created a project named Quality Assurance Test with project key QA.
+- Refreshed the browser and confirmed that the project remained visible.
+- Updated TESTING.md with the manual project management test results.
+
+### Verification Results
+All four project creation and persistence scenarios passed manual browser verification.
+
+### Status
+Completed — manual browser verification.
