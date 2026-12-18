@@ -52,4 +52,11 @@ All generated code and proposed changes will be reviewed and tested independentl
 - Received the expected response: "OK".
 - Verified successful AI communication.
 - Outcome: Successful.
+## CodeZero Usage Scope and Limitations
+
+- CodeZero was configured and connected to the BugTrack repository.
+- Repository indexing and a basic AI-session communication test were verified.
+- CodeZero was not used to generate, modify, debug, or implement BugTrack application code during this assessment.
+- No CodeZero-assisted implementation activities are claimed.
+- The project implementation and verification records are maintained separately in `DEVELOPMENT_LOG.md` and `TESTING.md`.
 
