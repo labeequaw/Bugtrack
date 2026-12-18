@@ -6,14 +6,17 @@ BugTrack is a MERN-stack (MongoDB, Express.js, React, Node.js) software issue an
 
 - **Backend**: Node.js, Express 5, Mongoose 9, MongoDB Atlas
 - **Authentication & Security**: JWT (`httpOnly` cookies), `bcryptjs`, `helmet`, `cors`, `express-rate-limit`, `cookie-parser`
-- **Frontend**: React 19, Vite (currently starter template; BugTrack UI pending)
-
+- **Frontend**: React 19, Vite 4, JavaScript, CSS
 ## Repository Structure
 
 ```text
 BugTrack/
-  client/                 # React + Vite frontend (starter scaffold)
-  server/
+client/
+  src/
+    App.jsx               # Main application, authentication and project navigation
+    App.css               # Application styling
+    api.js                # Frontend API integration
+    IssuesWorkspace.jsx   # Issue workspace, details, comments and assignments  server/
     .env                  # Local environment config (gitignored)
     src/
       app.js              # Express app, middleware, routes, JSON error handling
@@ -32,6 +35,10 @@ BugTrack/
 ```
 
 ## Running Locally
+# Start React frontend (in a separate terminal)
+cd client
+npm install
+npm run dev
 
 Run commands from the repository root (`BugTrack/`):
 
@@ -98,9 +105,10 @@ Required environment variables in `server/.env` (do not commit `.env`):
 
 ## Current Status
 
-
-- **Implemented & Verified**: Backend foundation, MongoDB Atlas connection, cookie-based authentication, Projects & Team Management APIs, Issue Management & Workflow APIs, Comments API, project-level RBAC, and atomic activity logging.
-- **Pending**: React frontend UI and integration, login/logout integration checks, and integration of automated tests into the npm test command.
+- **Implemented & Verified**: MERN project foundation, MongoDB Atlas connection, cookie-based authentication, Projects & Team Management APIs, Issue Management & Workflow APIs, Comments API, project-level RBAC, and transactional activity logging.
+- **Frontend Implemented**: React authentication interface, project dashboard and navigation, issue workspace, issue creation, issue status updates, issue details, comments, and issue assignment/unassignment.
+- **Frontend Verification**: Manually verified issue creation, status persistence, comment persistence, assignment and unassignment persistence. Production frontend build completed successfully using `npm run build`.
+- **Pending**: Dedicated login/logout integration checks, automated frontend tests, persistent test-runner configuration through `npm test`, and comprehensive end-to-end regression testing.
 
 ### Comments (`/api/projects/:projectId/issues/:issueId/comments`, requires authentication and project membership)
 

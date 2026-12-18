@@ -102,54 +102,24 @@ Re-executed after tightening `issueWorkflow.js` (`validateIssueUpdatePermissions
 
 ### Current Testing Scope
 
-Verified:
+**Verified:**
 - Dependency audit and dependency-tree checks.
 - Backend process startup and MongoDB Atlas connectivity.
 - Express health endpoint.
 - Registration and `GET /api/auth/me` cookie session behavior (tested as part of integration runs).
-- Project management APIs (`/api/projects/*`), key generation, project-level RBAC, archiving, JSON 404 handling, and 500 error redaction.
-- Project team management APIs (`/api/projects/:projectId/members/*`), duplicate checks, atomic transactions, and concurrency-safe last-admin safeguards.
-- Issue management APIs (`/api/projects/:projectId/issues/*`), atomic issue numbering, filtering/search/pagination, role-based workflow transitions, rejection explanation validation, and atomic `Activity` logging.
+- Project management APIs, key generation, project-level RBAC, archiving, JSON 404 handling, and 500 error redaction.
+- Project team management APIs, duplicate checks, atomic transactions, and concurrency-safe last-admin safeguards.
+- Issue management APIs, atomic issue numbering, filtering/search/pagination, role-based workflow transitions, rejection explanation validation, and atomic activity logging.
+- Comments API authentication, membership isolation, creation, validation, pagination, edit/delete authorization, activity logging, and deletion persistence (16/16 integration checks).
+- React frontend production build using `npm run build` (37 modules transformed).
+- Manual browser verification of issue creation, issue detail viewing, and status updates.
+- Manual browser verification of comment creation and persistence after refresh.
+- Manual browser verification of issue assignment and unassignment, including persistence after refresh.
 
-Not yet verified / pending implementation:
-- `POST /api/auth/login` and `POST /api/auth/logout` integration checks.
-- Comments API integration verification: 16/16 checks passed (18 December 2026).
-- Persistent unit/integration test suite configured in `package.json` (`npm test`).
-- React frontend and frontend-to-backend integration.
-## Comments API Integration Verification — 18 December 2026
-
-Executed `node scripts/verify_comments_api.js` against the backend connected to MongoDB Atlas, using isolated synthetic users, project, and issue records.
-
-| Area | Verification | Result |
-|---|---|---|
-| Authentication | Unauthenticated requests rejected (`401`) | Passed |
-| Project membership | Non-member access rejected (`403`) | Passed |
-| Creation | Project member creates a comment; content is trimmed | Passed |
-| Content validation | Empty, non-string, and over-3000-character content rejected (`400`) | Passed |
-| Request validation | Unsupported request fields rejected (`400`) | Passed |
-| Listing | Member can list comments with pagination | Passed |
-| Pagination | Invalid pagination rejected (`400`) | Passed |
-| Editing | Author can edit their own comment (`200`) | Passed |
-| Edit authorization | Another member cannot edit the comment (`403`) | Passed |
-| Delete authorization | Non-author developer cannot delete another member's comment (`403`) | Passed |
-| Admin moderation | Project admin can delete another member's comment (`200`) | Passed |
-| Activity logging | Comment activity records created and verified | Passed |
-| Persistence | Deleted comment is no longer stored | Passed |
-
-**Result: 16/16 integration checks passed.**
-
-The script uses temporary synthetic records and attempts cleanup in its finalization step.
-
-### Current Testing Scope — Update
-
-Verified:
-- Backend startup and MongoDB Atlas connectivity.
-- Project/team APIs and their previously recorded regression suites.
-- Issue APIs, workflow permissions, and their previously recorded regression suites.
-- Comments API authentication, membership isolation, creation, validation, pagination, edit/delete authorization, activity logging, and deletion persistence (16/16).
-
-Not yet verified:
-- Dedicated login/logout integration checks.
-- React frontend and frontend-to-backend integration.
-- Persistent test runner configured through `npm test`.
+**Not yet verified / pending:**
+- Dedicated `POST /api/auth/login` and `POST /api/auth/logout` integration checks.
+- Persistent unit/integration test runner configured through `npm test`.
+- Automated React frontend tests.
 - Dedicated comment transaction rollback and archived-project mutation integration checks.
+- Comprehensive end-to-end regression testing across all frontend and backend workflows.
+- Responsive layout testing across different screen sizes and browsers.

@@ -39,6 +39,25 @@ MongoDB Atlas
 
 The frontend communicates with the backend through REST APIs.
 The backend uses Mongoose to interact with MongoDB Atlas.
+## 3.1 Frontend Architecture
+
+The React application is organized around the following components:
+
+```text
+client/
+  src/
+    App.jsx
+    App.css
+    api.js
+    IssuesWorkspace.jsx
+```
+
+- `App.jsx`: Main application component responsible for authentication screens, session restoration, project navigation, dashboard, and project creation.
+- `App.css`: Application-wide styling, including authentication, dashboard, project navigation, issue cards, and issue detail views.
+- `api.js`: Centralized API client for communicating with the Express backend. Sends credentials with requests to support cookie-based authentication.
+- `IssuesWorkspace.jsx`: Project issue workspace responsible for issue listing, issue creation, status updates, issue details, project member loading, assignment/unassignment, and issue comments.
+
+The frontend communicates with the backend through REST endpoints. Authentication cookies are sent with API requests using `credentials: "include"`.
 
 ## 4. Current Backend Structure
 
@@ -93,10 +112,16 @@ server/
 - `services/activityService.js`: Session-aware audit activity persistence helper.
 - `utils/errors.js`, `utils/transaction.js`, `utils/projectKey.js`, & `utils/formatters.js`: Client-safe `AppError`, MongoDB `withTransaction` wrapper, unique uppercase project key generation/validation, and safe user summary formatting.
 
-### Planned modules
+### Implemented additional modules
 
-- Comment controllers and routes.
-- Frontend API integration and React workspace UI.
+- `controllers/commentController.js` and comment routes: Project- and issue-scoped comment listing, creation, editing, and deletion with authorization and transactional activity logging.
+- React frontend API integration and issue workspace UI: Authentication, project navigation, issue management, comments, and assignment/unassignment.
+
+### Remaining work
+
+- Automated frontend tests.
+- Persistent test-runner configuration.
+- Comprehensive end-to-end regression testing.
 
 ## 5. Security Design
 
@@ -162,7 +187,21 @@ Implemented and verified:
 - Comment authorization, project/issue isolation, content validation, pagination, and archived-project mutation protection.
 - Transactional comment and corresponding activity-record writes.
 
+Implemented and verified:
+- Express application foundation, security middleware, rate limiting, and `/api/health`.
+- MongoDB Atlas connection and environment configuration.
+- Authentication endpoints and cookie-based session handling.
+- Project management and team management endpoints with project-level RBAC and last-admin safeguards.
+- Issue management endpoints with atomic numbering, filtering/search/pagination, role-based workflow transitions, and atomic Activity logging.
+- Comment APIs for listing, creating, editing, and deleting issue comments.
+- Comment authorization, project/issue isolation, content validation, pagination, and archived-project mutation protection.
+- Transactional comment and corresponding activity-record writes.
+- React frontend authentication, project dashboard/navigation, issue workspace, issue creation, status updates, issue details, comments, and assignment/unassignment.
+- Manual browser verification of issue status, comment, and assignment persistence after refresh.
+- Successful Vite production build (`npm run build`).
+
 Pending:
-- React frontend application (currently Vite starter template).
-- Frontend-to-backend integration.
-- Persistent automated test-runner configuration and integration of test scripts into `npm test`.
+- Dedicated login/logout integration checks.
+- Automated frontend tests.
+- Persistent automated test-runner configuration and integration into `npm test`.
+- Comprehensive end-to-end regression testing and responsive layout testing.

@@ -294,3 +294,21 @@ Date: 18 December 2026
 - Added `scripts/verify_comments_api.js` as a reusable integration verification script.
 - Executed the script against the backend and MongoDB Atlas. All 16 checks passed, covering authentication, membership isolation, creation, validation, pagination, edit/delete authorization, activity records, and deletion persistence.
 - Status: Comments API implemented and integration-verified (16/16). React frontend, frontend integration, dedicated transaction/archival edge-case tests, and npm test-runner configuration remain pending.
+### Activity 20 - React Frontend Integration: Issue Details, Comments, and Assignment
+Date: 18 December 2026
+
+- Integrated the React frontend with the existing authentication, project, issue, and comment APIs through `client/src/api.js`.
+- Implemented the issue workspace with issue listing, issue creation, status updates, and issue detail viewing.
+- Implemented the issue discussion interface, including comment submission and display.
+- Integrated project member retrieval and issue assignment/unassignment using the existing backend assignment endpoint.
+- Added assignment controls to the issue details panel, including member selection and save feedback.
+- Verified manually in the browser:
+  - Created and viewed an issue (BT-1).
+  - Updated its status to `in_progress` and confirmed the status persisted after refresh.
+  - Opened the issue details panel.
+  - Posted a comment and confirmed it remained visible after refresh.
+  - Loaded project members in the assignment dropdown.
+  - Assigned the issue to Labeequa Waheed and confirmed the assignment persisted after refresh.
+  - Unassigned the issue and confirmed the unassigned state persisted after refresh.
+- Ran `npm run build` in the client directory. Vite production build completed successfully (37 modules transformed).
+- Status: Core issue, comment, and assignment frontend workflows manually verified. Dedicated frontend automated tests, authentication edge-case testing, responsive testing, and final end-to-end regression testing remain pending.
