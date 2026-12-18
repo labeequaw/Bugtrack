@@ -1,131 +1,287 @@
 # BugTrack — Software Issue and Quality Management Platform
 
-BugTrack is a MERN-stack (MongoDB, Express.js, React, Node.js) software issue and quality management platform designed around three roles: **Admin**, **Tester**, and **Developer**.
+BugTrack is a MERN-based issue tracking application designed to help software teams create projects, report and manage issues, track issue progress, assign work to team members, and collaborate through comments.
+
+## Features
+
+### Authentication
+- User registration and login.
+- Password hashing with bcrypt.
+- JWT-based authentication using HTTP-only cookies.
+- Session restoration and logout.
+
+### Project Management
+- Create and view projects.
+- Assign a unique project key.
+- Archive projects.
+- Project-level membership and role management through the backend API.
+
+### Issue Management
+- Create and view project issues.
+- Categorise issues as bugs, features, or tasks.
+- Set priority and severity.
+- Assign issues to project members or leave them unassigned.
+- Track issue status through the workflow:
+  `Open → In Progress → In Review → Resolved`
+- Filter issues by status in the frontend.
+- Backend API supports additional filtering, pagination, sorting, and search.
+
+### Comments and Collaboration
+- Add comments to issues.
+- Edit comments authored by the current user.
+- Delete comments according to project permissions.
+- Record issue and comment activities.
+
+### Validation and Security
+- Server-side input validation.
+- Role-based access control.
+- Protected API routes.
+- HTTP-only authentication cookies.
+- Password hashing.
+- Security headers, CORS configuration, and rate limiting.
+- Consistent error handling.
 
 ## Technology Stack
 
-- **Backend**: Node.js, Express 5, Mongoose 9, MongoDB Atlas
-- **Authentication & Security**: JWT (`httpOnly` cookies), `bcryptjs`, `helmet`, `cors`, `express-rate-limit`, `cookie-parser`
-- **Frontend**: React 19, Vite 4, JavaScript, CSS
+| Layer | Technologies |
+|---|---|
+| Frontend | React 19, JavaScript, CSS |
+| Frontend tooling | Vite 4 |
+| Backend | Node.js, Express 5 |
+| Database | MongoDB Atlas, Mongoose 9 |
+| Authentication | JSON Web Tokens, bcryptjs |
+| Security | Helmet, CORS, express-rate-limit, cookie-parser |
+| Version control | Git, GitHub |
+
+## Architecture
+
+BugTrack follows a client-server architecture. The React frontend communicates with the Express REST API, which handles authentication, validation, business logic, and MongoDB operations.
+
+```mermaid
+flowchart TD
+    A[User] --> B[React Frontend]
+    B -->|HTTP requests with credentials| C[Express REST API]
+    C --> D[Authentication and Authorization]
+    C --> E[Controllers and Services]
+    E --> F[Mongoose Models]
+    F --> G[(MongoDB Atlas)]
+    E --> H[Activity Records]
+```
+
+### Main components
+
+- **Client:** React interface for authentication, projects, issues, assignments, and comments.
+- **Server:** Express routes, controllers, middleware, services, and validation.
+- **Database:** MongoDB collections managed through Mongoose models.
+- **Authentication:** JWT stored in an HTTP-only cookie.
+
 ## Repository Structure
 
 ```text
 BugTrack/
-client/
-  src/
-    App.jsx               # Main application, authentication and project navigation
-    App.css               # Application styling
-    api.js                # Frontend API integration
-    IssuesWorkspace.jsx   # Issue workspace, details, comments and assignments  server/
-    .env                  # Local environment config (gitignored)
-    src/
-      app.js              # Express app, middleware, routes, JSON error handling
-      server.js           # Env loading, optional DNS override, DB connect & listen
-      config/db.js        # MongoDB Atlas connection
-      controllers/        # authController, issueController, projectController, projectMemberController
-      middleware/         # authMiddleware, projectMiddleware
-      models/             # User, Project, ProjectMember, Issue, Comment, Activity
-      routes/             # authRoutes, issueRoutes, projectRoutes
-      services/           # activityService
-      utils/              # errors, formatters, issueWorkflow, projectKey, transaction
-  ARCHITECTURE.md         # System architecture and current module status
-  DEVELOPMENT_LOG.md      # Chronological development log
-  TESTING.md              # Verification results and testing scope
-  package.json            # Root backend dependencies and scripts
+├── client/
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── App.css
+│   │   ├── IssuesWorkspace.jsx
+│   │   ├── api.js
+│   │   └── ...
+│   └── package.json
+├── server/
+│   └── src/
+│       ├── config/
+│       ├── controllers/
+│       ├── middleware/
+│       ├── models/
+│       ├── routes/
+│       ├── services/
+│       ├── utils/
+│       └── server.js
+├── docs/
+├── scripts/
+├── ARCHITECTURE.md
+├── CODE0_USAGE.md
+├── DEVELOPMENT_LOG.md
+├── README.md
+├── TESTING.md
+└── package.json
 ```
 
-## Running Locally
-# Start React frontend (in a separate terminal)
-cd client
-npm install
-npm run dev
+## Getting Started
 
-Run commands from the repository root (`BugTrack/`):
+### Prerequisites
+
+- Node.js and npm
+- MongoDB Atlas account or an accessible MongoDB instance
+- Git
+
+### 1. Clone the repository
 
 ```bash
-# Start backend API in watch mode (default port 5000)
-npm run dev:server
-
-# Start backend API once
-npm run start:server
+git clone https://github.com/labeequaw/Bugtrack.git
+cd Bugtrack
 ```
 
-Required environment variables in `server/.env` (do not commit `.env`):
-- `PORT` (defaults to `5000`)
-- `NODE_ENV`
-- `MONGODB_URI`
-- `JWT_SECRET`
-- `CLIENT_URL` (e.g. `http://localhost:5173`)
-- `DNS_SERVERS` (optional local DNS override for Atlas SRV resolution)
+### 2. Install backend dependencies
 
-## Implemented Backend APIs
+Run this command from the repository root:
 
-### Health
-- `GET /api/health` — API health check
+```bash
+npm install
+```
 
-### Authentication (`/api/auth`)
-- `POST /api/auth/register` — Register a user (assigns global role `developer`, sets `bugtrack_token` cookie)
-- `POST /api/auth/login` — Authenticate user and set `bugtrack_token` cookie
-- `POST /api/auth/logout` — Clear authentication cookie
-- `GET /api/auth/me` — Get current authenticated user profile
+### 3. Configure environment variables
 
-### Projects (`/api/projects`, requires authentication)
-- `POST /api/projects` — Create a project (auto-generates unique 2–10 char uppercase key if omitted; adds creator as project `admin`)
-- `GET /api/projects` — List projects accessible to the logged-in user (optional `?status=active|archived`)
-- `GET /api/projects/:projectId` — Get project details (project members)
-- `PATCH /api/projects/:projectId` — Update project `name`, `description`, or `key` (project `admin` only; blocked if archived)
-- `PATCH /api/projects/:projectId/archive` — Archive an active project (project `admin` only)
-- `GET /api/projects/:projectId/activities` — List project activity history (project members)
+Create a `.env` file inside the `server/` directory.
 
-### Project Team (`/api/projects/:projectId/members`, requires authentication)
-- `GET /api/projects/:projectId/members` — List project members (project members)
-- `POST /api/projects/:projectId/members` — Add an existing registered user by email with project role `admin`, `tester`, or `developer` (project `admin` only)
-- `PATCH /api/projects/:projectId/members/:memberId` — Update a member's project role (project `admin` only; prevents demoting the last admin)
-- `DELETE /api/projects/:projectId/members/:memberId` — Remove a project member (project `admin` only; prevents removing the last admin)
+Add the following variables, replacing the example values with your own:
 
-### Issues (`/api/projects/:projectId/issues`, requires authentication & project membership)
-- `POST /api/projects/:projectId/issues` — Create an issue with atomic `PROJECTKEY-NUMBER` key (`issueKey`); active project members allowed (`admin`/`tester` only for initial `assignee` or non-empty `resolutionNote`)
-- `GET /api/projects/:projectId/issues` — List project issues with filters (`status`, `priority`, `severity`, `type`, `assignee`), search (`search` across `issueKey`, `title`, `description`), pagination (`page`, `limit`), and sorting (`newest`, `oldest`, `updated`)
-- `GET /api/projects/:projectId/issues/:issueId` — Get project-isolated issue details
-- `PATCH /api/projects/:projectId/issues/:issueId` — Update issue fields and workflow status (`open -> in_progress -> in_review -> resolved`, plus `in_review -> in_progress` requiring `resolutionNote` by `tester`/`admin`)
-- `PATCH /api/projects/:projectId/issues/:issueId/assign` — Assign or unassign (`null`) an issue to an active member of the same project (`admin`/`tester` only)
+```env
+PORT=5000
+NODE_ENV=development
+MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=your_long_random_secret
+CLIENT_URL=http://localhost:5173
+```
 
-#### Issue Permission Matrix
+`DNS_SERVERS` is an optional configuration variable if required by your environment.
 
-| Action | Project `admin` | Project `tester` | Project `developer` |
-|---|---|---|---|
-| View / list issues | Allowed | Allowed | Allowed |
-| Create issue (`status: "open"`) | Allowed | Allowed | Allowed (without initial `assignee` or `resolutionNote`) |
-| Assign / unassign issue | Allowed | Allowed | Denied (`403`) |
-| Update ordinary fields (`open` / `in_progress` / `in_review`) | Allowed | Allowed | Assigned issues only (`403` otherwise) |
-| Update metadata on `resolved` issue (without reopening) | Allowed | Allowed | Denied (`403`) |
-| Modify `resolutionNote` | Allowed | Allowed | Denied (`403`) |
-| Transition `open -> in_progress` / `in_progress -> in_review` | Allowed | Allowed | Assigned issues only (`403` otherwise) |
-| Verify (`in_review -> resolved`) / Reject (`in_review -> in_progress` + `resolutionNote`) | Allowed | Allowed | Denied (`403`) |
+Do not commit real credentials, database connection strings, or secret keys to GitHub.
 
-## Current Status
+### 4. Start the backend
 
-- **Implemented & Verified**: MERN project foundation, MongoDB Atlas connection, cookie-based authentication, Projects & Team Management APIs, Issue Management & Workflow APIs, Comments API, project-level RBAC, and transactional activity logging.
-- **Frontend Implemented**: React authentication interface, project dashboard and navigation, issue workspace, issue creation, issue status updates, issue details, comments, and issue assignment/unassignment.
-- **Frontend Verification**: Manually verified issue creation, status persistence, comment persistence, assignment and unassignment persistence. Production frontend build completed successfully using `npm run build`.
-- **Pending**: Dedicated login/logout integration checks, automated frontend tests, persistent test-runner configuration through `npm test`, and comprehensive end-to-end regression testing.
+Open a terminal at the repository root:
 
-### Comments (`/api/projects/:projectId/issues/:issueId/comments`, requires authentication and project membership)
+```bash
+npm run dev:server
+```
 
-- `GET .../comments` — List issue comments in chronological order with pagination (`page`, `limit`; default limit 20, maximum 100).
-- `POST .../comments` — Add a comment. Content is trimmed and must contain 1–3000 characters.
-- `PATCH .../comments/:commentId` — Edit a comment. Only its author may edit it.
-- `DELETE .../comments/:commentId` — Delete a comment. The author or a project admin may delete it.
+The backend runs at:
 
-All comment operations are scoped to the specified project and issue. Comment mutations are blocked for archived projects. Comment changes and their corresponding activity records are written transactionally.
+```text
+http://localhost:5000
+```
 
-#### Comment Permission Matrix
+The health endpoint is:
 
-| Action | Project `admin` | Project `tester` | Project `developer` |
-|---|---|---|---|
-| List comments | Allowed | Allowed | Allowed |
-| Add comment | Allowed | Allowed | Allowed |
-| Edit own comment | Allowed | Allowed | Allowed |
-| Edit another member's comment | Denied (`403`) | Denied (`403`) | Denied (`403`) |
-| Delete own comment | Allowed | Allowed | Allowed |
-| Delete another member's comment | Allowed | Denied (`403`) | Denied (`403`) |
+```text
+http://localhost:5000/api/health
+```
+
+### 5. Install frontend dependencies
+
+Open a second terminal:
+
+```bash
+cd client
+npm install
+```
+
+### 6. Start the frontend
+
+From the `client/` directory:
+
+```bash
+npm run dev
+```
+
+Open the local Vite URL shown in the terminal. The default development URL is:
+
+```text
+http://localhost:5173
+```
+
+The frontend uses `http://localhost:5000/api` as its default API base URL. To override it, create `client/.env` and set:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+## API Overview
+
+The backend exposes REST API endpoints under `/api`.
+
+| Module | Base endpoint | Purpose |
+|---|---|---|
+| Health | `/api/health` | Check server health |
+| Authentication | `/api/auth` | Register, login, logout, and retrieve the current user |
+| Projects | `/api/projects` | Create, list, view, update, and archive projects |
+| Project members | `/api/projects/:projectId/members` | Manage project membership |
+| Issues | `/api/projects/:projectId/issues` | Create, list, retrieve, and update issues |
+| Issue assignment | `/api/projects/:projectId/issues/:issueId/assign` | Assign or unassign an issue |
+| Comments | `/api/projects/:projectId/issues/:issueId/comments` | List, create, edit, and delete issue comments |
+
+The API also supports issue filtering, pagination, and sorting. Refer to the server route and controller files for the request and response details.
+
+## Roles and Permissions
+
+Project-level roles include:
+
+- **Admin:** Project administration and management permissions.
+- **Tester:** Issue review and testing-related permissions.
+- **Developer:** Work on issues assigned to them and participate in issue discussions.
+
+Access is enforced by backend authorization checks. For example, developers can update issues assigned to them, while project admins and testers have additional management permissions.
+
+## Testing and Verification
+
+The project has been checked through backend API verification and manual frontend testing.
+
+Verified workflows include:
+
+- User registration/login, logout, and session restoration.
+- Project creation and persistence after refresh.
+- Duplicate project key rejection.
+- Issue creation and validation.
+- Issue status transitions and persistence.
+- Issue assignment and unassignment.
+- Comment creation, editing, and deletion permissions.
+- Comment persistence after refresh.
+- Production frontend build.
+
+The frontend production build can be checked with:
+
+```bash
+cd client
+npm run build
+```
+
+The current frontend build has completed successfully.
+
+The comment API verification script can be run from the repository root with:
+
+```bash
+node scripts/verify_comments_api.js
+```
+
+**Testing note:** The root `npm test` command is currently a placeholder and is not a configured test suite. Frontend end-to-end automation is also still pending. See [TESTING.md](TESTING.md) for the documented verification results and outstanding tests.
+
+## Current Limitations and Future Improvements
+
+- Add frontend issue search and additional filter controls.
+- Build a dedicated frontend interface for project member management.
+- Improve user-facing validation feedback for empty comment submissions.
+- Add automated frontend and end-to-end tests.
+- Perform additional responsive layout and cross-browser testing.
+
+## Development Documentation
+
+The repository includes supporting documentation:
+
+- [ARCHITECTURE.md](ARCHITECTURE.md) — application structure and technical architecture.
+- [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) — chronological development activities.
+- [TESTING.md](TESTING.md) — manual and automated verification records.
+- [CODE0_USAGE.md](CODE0_USAGE.md) — documented AI development tool setup and usage.
+
+## AI-Assisted Development
+
+AI development tool setup and usage are documented in `CODE0_USAGE.md`. The development record should reflect the tools and assistance actually used during implementation; no unverified AI-generated contributions are claimed here.
+
+## Repository
+
+GitHub: https://github.com/labeequaw/Bugtrack
+
+---
+
+**Project:** BugTrack
+**Description:** Software Issue and Quality Management Platform
